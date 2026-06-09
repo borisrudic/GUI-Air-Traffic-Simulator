@@ -1,0 +1,341 @@
+PROJECT DOCUMENTATION
+=====================
+Aviation Traffic Simulation – OOP2 2025/2026
+
+
+OVERVIEW
+--------
+The project is a Java desktop application built with Swing. It lets the user
+enter airports and flights, view them in a table, see them on a visual map,
+and run a simulation where planes fly between airports in real time.
+
+The code is split into four packages based on responsibility:
+  - model   : data (what things ARE)
+  - logic   : rules and processing (what things DO)
+  - view    : windows and panels (what the user SEES)
+  - util    : helper tools used across the project
+
+
+-------------------------------------------------------------------------------
+MODEL PACKAGE
+-------------------------------------------------------------------------------
+
+Airport.java
+------------
+A simple data class that holds the information about one airport:
+name, 3-letter code, and X/Y coordinates. Has getters for each field
+and a toString() so it prints nicely.
+
+Flight.java
+-----------
+A simple data class that holds one flight: the departure airport object,
+the arrival airport object, departure hour, departure minute, and duration
+in minutes. Has a helper method getDepartureInMinutes() that converts
+HH:MM into a single number (e.g. 08:30 becomes 510) which makes time
+comparisons easier. Also has getDepartureString() to format it back to
+"HH:MM" for display.
+
+
+-------------------------------------------------------------------------------
+LOGIC PACKAGE
+-------------------------------------------------------------------------------
+
+FlightManager.java
+------------------
+Acts as the in-memory database for the session. Stores two lists:
+one for airports and one for flights. Provides methods to add airports
+and flights, check if an airport code already exists, and find an airport
+by its code. Also has a clear() method to wipe everything (used on reset).
+
+FileManager.java
+----------------
+Handles saving and loading data to/from files. Has four static methods:
+saveCsv, loadCsv, saveJson, loadJson.
+
+CSV saving: writes the airports section first (with a # AIRPORTS header),
+then the flights section (with a # FLIGHTS header), one entry per line,
+fields separated by commas.
+
+CSV loading: reads the file line by line. Tracks which section it is in
+(airports or flights) based on the # headers. Parses each line by splitting
+on commas. Throws a descriptive IOException if the format is wrong, a code
+is unknown, or the expected sections are missing entirely.
+
+JSON saving: manually builds a JSON string by writing each field with quotes
+and braces. Does not use any external library.
+
+JSON loading: reads the whole file into one string, then finds the "airports"
+and "flights" arrays by searching for their key markers. Splits the array
+content into individual objects by tracking opening and closing braces.
+Extracts each field by finding its key and reading until the closing quote
+or next separator. Throws descriptive IOExceptions for any missing or
+malformed data.
+
+Both loaders validate that airport codes referenced in flights actually exist
+in the airports list before creating Flight objects.
+
+SimulationEngine.java
+---------------------
+Controls the flight simulation. Runs a background Thread that sleeps 200
+milliseconds between each tick. On every tick it advances the simulated time
+by 2 minutes (because 1 real second = 10 simulated minutes, and 200ms is
+one fifth of a second, so 10 / 5 = 2 minutes per tick).
+
+After each tick it uses SwingUtilities.invokeLater() to send a repaint
+request to the map panel on the Event Dispatch Thread (EDT). This is
+necessary because Swing components must only be updated from the EDT,
+not from background threads.
+
+The thread is marked as a daemon thread so it automatically stops when
+the application window is closed.
+
+start() creates and starts the thread.
+pause() sets running to false and calls interrupt() on the thread to
+wake it out of sleep immediately instead of waiting up to 200ms.
+reset() pauses the thread and sets simulated time back to zero.
+
+The running and simulatedMinutes fields are marked volatile so that
+changes made by the background thread are immediately visible to the EDT
+and vice versa.
+
+computeActualDepartures() takes the list of flights and applies the
+takeoff queuing rule: each airport can only dispatch one plane per
+10-minute slot. If two flights from the same airport are scheduled at
+the same time, the second one is bumped to the next available 10-minute
+slot, the third to the one after that, and so on. Returns a list of
+[actualDepartureMinutes, arrivalMinutes] pairs, one per flight, in the
+same order as the input list.
+
+
+-------------------------------------------------------------------------------
+UTIL PACKAGE
+-------------------------------------------------------------------------------
+
+TimeoutManager.java
+-------------------
+Manages the inactivity auto-close feature. Uses a javax.swing.Timer that
+fires every 1 second on the EDT. Counts down from 60 seconds.
+
+When the counter reaches 5 seconds it shows a confirmation dialog warning
+the user that the app will close, with an option to continue. If the user
+clicks yes, the counter resets to 60. If they click no or close the dialog,
+the countdown continues and the window is disposed when it hits zero.
+
+reset() sets the counter back to 60 and clears the "warning shown" flag
+so the warning can appear again next time.
+pause() stops the countdown without resetting it (used when an airport
+is selected or the simulation is running, as the spec requires).
+resume() re-enables the countdown.
+
+
+-------------------------------------------------------------------------------
+VIEW PACKAGE
+-------------------------------------------------------------------------------
+
+MainWindow.java
+---------------
+The main application window (JFrame). Sets up three tabs:
+  - Airports tab: shows AirportPanel
+  - Flights tab: shows FlightPanel
+  - Map & Simulation tab: shows AirportListPanel on the left and MapPanel
+    on the right, split by a draggable divider
+
+Has a menu bar with File menu items for saving and loading CSV and JSON.
+File operations call FileManager and replace the current FlightManager
+with the loaded one, then call refreshAll() to update all panels.
+
+Errors from file operations are caught with a broad catch(Exception) block
+and shown to the user as a dialog. This catches both IOExceptions from the
+parser and any unexpected runtime errors.
+
+Registers an AWTEventListener on the toolkit that resets the inactivity
+timer on any key or mouse event anywhere in the application.
+
+Exposes getters for flightManager, timeoutManager, mapPanel, and
+airportListPanel so that panels can communicate through the owner reference.
+
+AirportPanel.java
+-----------------
+The panel shown in the Airports tab. Has a form at the top for entering
+airport data and a scrollable table below that shows all airports.
+
+On "Add Airport" it validates the input:
+  - code must be exactly 3 uppercase letters
+  - name must not be empty
+  - code must not already exist
+  - X must be an integer between -180 and 180
+  - Y must be an integer between -90 and 90
+Each validation failure shows a specific error message explaining what
+is wrong and what the user should do. If everything is valid, it creates
+an Airport object, adds it to FlightManager, and adds a row to the table.
+
+refresh() clears the table and repopulates it from the current FlightManager,
+used after loading a file.
+
+FlightPanel.java
+----------------
+The panel shown in the Flights tab. Same structure as AirportPanel:
+form on top, table below.
+
+On "Add Flight" it validates:
+  - both airport codes must exist in FlightManager
+  - departure and arrival airports must be different
+  - departure time must be in HH:MM format with valid hour (0-23) and
+    minute (0-59) values
+  - duration must be a positive integer
+Again, each failure has a specific message. On success it creates a Flight
+object and adds it to FlightManager and the table.
+
+MapPanel.java
+-------------
+The visual map panel. Extends JPanel and overrides paintComponent() to
+draw the map contents using the Graphics object.
+
+Coordinate mapping:
+  The logical coordinate space is X: -180 to 180, Y: -90 to 90 but
+  airports only exist in a small part of that range. To avoid everything
+  being bunched up, computeBounds() calculates the actual min/max X and Y
+  of all loaded airports and adds a 25% margin on each side. toScreenX()
+  and toScreenY() then map that tight bounding box to the screen instead
+  of the full world range. The Y axis is flipped because positive Y is up
+  in the logical space but down on screen. The bounds are recomputed on
+  every repaint so the view adjusts as airports are added or removed.
+
+Airport drawing:
+  Each visible airport (those checked in the sidebar) is drawn as a grey
+  filled rectangle. Its 3-letter code is drawn in white next to it. If the
+  airport is currently selected and the blink state is true, it is drawn
+  red instead of grey.
+
+Blinking:
+  A javax.swing.Timer fires every 500ms and toggles a boolean blinkState,
+  then calls repaint(). This causes the selected airport to alternate between
+  red and grey.
+
+Click handling:
+  mouseClicked() checks whether the click position falls inside any visible
+  airport's rectangle. If it matches the currently selected airport, it
+  deselects. If it matches a different airport, it selects it and starts
+  the blink timer. If it matches nothing, it deselects. Selecting pauses
+  the inactivity timer; deselecting resumes it.
+
+Plane drawing:
+  drawPlanes() gets the actual departure/arrival times from
+  SimulationEngine.computeActualDepartures(), then for each flight checks
+  whether the current simulated time is between departure and arrival. If so,
+  it calculates how far along the route the plane is (a value from 0.0 to 1.0)
+  and interpolates linearly between the screen positions of the two airports.
+  The plane is drawn as a blue filled circle at that position.
+
+Simulation controls:
+  A panel at the bottom has Start, Pause, and Reset buttons wired to the
+  SimulationEngine, and a label that shows the current simulated time.
+
+AirportListPanel.java
+---------------------
+The sidebar panel on the left of the map tab. Shows one checkbox per airport
+with its code, name, and coordinates. When a checkbox is unchecked, that
+airport disappears from the map (MapPanel checks isVisible() before drawing).
+
+refresh() rebuilds the checkbox list from scratch whenever airports change.
+isVisible() looks up the checkbox state for a given airport code.
+
+
+-------------------------------------------------------------------------------
+MAP COORDINATE SCALING (detail)
+-------------------------------------------------------------------------------
+
+Problem
+-------
+All airports were appearing bunched up in one corner of the map. This happened
+because the coordinate-to-screen mapping used the full possible world range
+(X: -180 to 180, Y: -90 to 90) as the basis for scaling. The actual airports
+in the test data only occupy a small slice of that range, so they ended up
+squeezed into a small area of the panel.
+
+Solution
+--------
+Instead of mapping the full world range to the screen, the map now computes
+the actual bounding box of the loaded airports and maps that to the screen.
+
+Steps:
+1. Find the minimum and maximum X and Y values among all loaded airports.
+2. Add a margin of 25% of the data range on each side (minimum 10 units),
+   so airports at the edges are not flush against the panel border.
+3. Map this tight bounding box to the full screen area instead of the
+   full world range.
+
+This means the map always zooms in to fit the current set of airports,
+regardless of where in the world they are. Relative positions between
+airports are preserved — the proportions and distances stay correct,
+the view is simply zoomed in to use the available screen space efficiently.
+
+If airports are added or removed, the bounding box is recomputed on every
+repaint, so the view adjusts automatically.
+
+Relevant code: MapPanel.java — computeBounds(), toScreenX(), toScreenY()
+
+
+-------------------------------------------------------------------------------
+BUGS FIXED THIS SESSION
+-------------------------------------------------------------------------------
+
+1. foundAirports/foundFlights scope bug (FileManager.java)
+----------------------------------------------------------
+The variables foundAirports and foundFlights were declared inside the try
+block but used after the finally block. In Java, variables declared inside
+a try block go out of scope after it — this was a compile error. Eclipse was
+silently running the previously compiled version of the class which had no
+format check at all, causing wrong-format files to load silently with no
+error. Fixed by moving the two boolean declarations above the try block.
+
+2. Takeoff queuing processed flights in file order (SimulationEngine.java)
+--------------------------------------------------------------------------
+computeActualDepartures() applied the one-plane-per-10-minute-slot rule in
+the order flights appear in the file. In the test CSV, BEG→JFK (00:30) is
+listed after BEG→IST (06:45), BEG→FRA (13:20), and BEG→LHR (17:10). So
+the algorithm saw those later BEG flights first, advanced the BEG next-slot
+counter to 17:20, and then incorrectly pushed BEG→JFK to 17:20 as well.
+Fixed by sorting flight indices by scheduled departure time (insertion sort
+on a plain int[] array) before applying the slot logic, then storing results
+back into the original-order positions so drawPlanes() can still look them
+up by index.
+Note: Collections.sort with a lambda was tried first but caused compilation
+issues in the Eclipse/Java 1.8 environment. A manual insertion sort on a
+plain int[] array resolved it.
+
+3. Wrong file extension loaded silently (MainWindow.java)
+---------------------------------------------------------
+Loading a JSON file via "Load CSV" (or vice versa) produced no error. Two
+separate issues:
+  a) The foundAirports/foundFlights scope bug (see #1) meant the format
+     check never ran.
+  b) Only IOException was caught; any unexpected RuntimeException from
+     the parser was uncaught and swallowed silently.
+Fixed by: adding an explicit file extension check before calling the parser
+(shows "wrong file type" message and returns early), and changing
+catch(IOException) to catch(Exception) to handle unexpected runtime errors.
+The two error messages are intentionally different:
+  - Wrong extension: "Wrong file type: expected a .csv/.json file but X was selected."
+  - Correct extension, bad content: "File has the correct extension but could not be parsed: ..."
+
+
+-------------------------------------------------------------------------------
+DESIGN DECISIONS MADE THIS SESSION
+-------------------------------------------------------------------------------
+
+Main class package
+------------------
+Main.java was moved from the default package to the "test" package
+(src/test/Main.java). When running from Eclipse, the main class must be
+set to "test.Main" in Run Configurations.
+
+Threading model
+---------------
+SimulationEngine uses a real background Thread with Thread.sleep(200) for
+the simulation loop. UI updates are posted back to the EDT via
+SwingUtilities.invokeLater(). The thread is a daemon thread so it stops
+when the window closes.
+TimeoutManager and the map blink effect use javax.swing.Timer, which fires
+on the EDT. This is appropriate since they are purely UI concerns with no
+background work.

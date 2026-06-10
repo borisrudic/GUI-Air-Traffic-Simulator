@@ -27,6 +27,7 @@ public class TimeoutManager {
                 secondsRemaining--;
                 if (secondsRemaining == WARNING_SECONDS && !warningShown) {
                     warningShown = true;
+                    timer.stop();
                     showWarning();
                 } else if (secondsRemaining <= 0) {
                     timer.stop();
@@ -47,6 +48,9 @@ public class TimeoutManager {
         );
         if (choice == JOptionPane.YES_OPTION) {
             reset();
+            timer.start();
+        } else {
+            owner.dispose();
         }
     }
 

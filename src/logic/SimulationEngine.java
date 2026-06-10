@@ -87,17 +87,20 @@ public class SimulationEngine {
             Flight f = flights.get(origIdx);
             String code = f.getFrom().getCode();
             int scheduled = f.getDepartureInMinutes();
-            int slot = (scheduled / 10) * 10;
-            if (slot < scheduled) slot += 10;
+            int slotStart = (scheduled / 10) * 10;
+            int slot = scheduled;
 
             int idx = usedAirports.indexOf(code);
             if (idx == -1) {
                 usedAirports.add(code);
-                nextSlot.add(slot + 10);
+                nextSlot.add(slotStart + 10);
             } else {
                 int available = nextSlot.get(idx);
-                if (slot < available) slot = available;
-                nextSlot.set(idx, slot + 10);
+                if (slotStart < available) {
+                    slot = available;
+                    slotStart = available;
+                }
+                nextSlot.set(idx, slotStart + 10);
             }
             resultArray[origIdx] = new int[]{slot, slot + f.getDuration()};
         }

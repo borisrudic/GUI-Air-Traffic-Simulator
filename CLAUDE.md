@@ -1,5 +1,9 @@
 # OOP2 Project – Aviation Traffic Simulation
 
+## Workflow
+
+Always tell the user when it is a good moment to commit (e.g. after completing a feature, fixing a bug, or reaching a stable state). After every commit, also remind the user to push (`git push`).
+
 **Course:** 13S112OO2 / 13E112OO2 – Object-Oriented Programming 2  
 **Institution:** University of Belgrade, Faculty of Electrical Engineering  
 **Year:** 2025/2026

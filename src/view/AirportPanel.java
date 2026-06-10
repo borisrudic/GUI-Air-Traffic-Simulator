@@ -7,6 +7,12 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 
+/**
+ * Tab panel for adding new airports.
+ * Contains a form for entering code, name, and coordinates,
+ * and a read-only table listing all airports currently in the system.
+ * Input is validated (unique 3-letter code, coordinate ranges) before adding.
+ */
 public class AirportPanel extends JPanel {
     private MainWindow owner;
     private JTextField codeField, nameField, xField, yField;
@@ -53,6 +59,7 @@ public class AirportPanel extends JPanel {
         return new JScrollPane(table);
     }
 
+    /** Validates the form inputs and adds a new airport to the FlightManager if all checks pass. */
     private void addAirport() {
         String code = codeField.getText().trim().toUpperCase();
         String name = nameField.getText().trim();
@@ -98,6 +105,7 @@ public class AirportPanel extends JPanel {
         owner.getAirportListPanel().refresh();
     }
 
+    /** Clears and repopulates the table from the current FlightManager state. */
     public void refresh() {
         tableModel.setRowCount(0);
         for (Airport a : owner.getFlightManager().getAirports()) {

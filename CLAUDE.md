@@ -4,6 +4,14 @@
 
 Always tell the user when it is a good moment to commit (e.g. after completing a feature, fixing a bug, or reaching a stable state). After every commit, also remind the user to push (`git push`).
 
+## Comments
+
+Every code change must include descriptive comments:
+- New classes get a Javadoc class comment explaining their role.
+- New or modified methods get a one-line comment explaining what they do (and why, if non-obvious).
+- Tricky inline logic gets a short inline comment.
+- If existing comments become inaccurate due to a change, update them in the same edit.
+
 **Course:** 13S112OO2 / 13E112OO2 – Object-Oriented Programming 2  
 **Institution:** University of Belgrade, Faculty of Electrical Engineering  
 **Year:** 2025/2026

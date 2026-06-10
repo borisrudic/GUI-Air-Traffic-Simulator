@@ -6,6 +6,12 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
+/**
+ * Sidebar panel showing all airports as checkboxes.
+ * Each checkbox displays the airport code, name, and coordinates.
+ * Unchecking an airport hides it from the map without removing it from the data.
+ * Visibility state is reset to "visible" whenever the list is refreshed (e.g. after a file load).
+ */
 public class AirportListPanel extends JPanel {
     private MainWindow owner;
     private JPanel listContainer;
@@ -54,6 +60,7 @@ public class AirportListPanel extends JPanel {
         listContainer.repaint();
     }
 
+    /** Returns whether the airport with the given code should be drawn on the map. */
     public boolean isVisible(String code) {
         int idx = codes.indexOf(code);
         if (idx == -1) return true;

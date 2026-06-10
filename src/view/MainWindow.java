@@ -8,6 +8,13 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
 
+/**
+ * The application's main window.
+ * Hosts a tabbed layout (Airports, Flights, Map & Simulation) and the File menu
+ * for saving/loading data. Also owns the TimeoutManager and wires up the
+ * global activity listener that resets the inactivity countdown on any
+ * key or mouse event anywhere in the application.
+ */
 public class MainWindow extends JFrame {
     private FlightManager flightManager;
     private TimeoutManager timeoutManager;
@@ -92,6 +99,7 @@ public class MainWindow extends JFrame {
         return bar;
     }
 
+    /** Opens a save dialog and writes data in the requested format ("csv" or "json"). */
     private void saveFile(String format) {
         JFileChooser chooser = new JFileChooser();
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
@@ -108,6 +116,10 @@ public class MainWindow extends JFrame {
         }
     }
 
+    /**
+     * Opens a load dialog, validates the file extension, parses the file,
+     * and replaces the current FlightManager with the loaded data.
+     */
     private void loadFile(String format) {
         JFileChooser chooser = new JFileChooser();
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
@@ -138,6 +150,7 @@ public class MainWindow extends JFrame {
         }
     }
 
+    /** Tells every panel to re-read data from FlightManager and redraw itself. */
     public void refreshAll() {
         airportPanel.refresh();
         flightPanel.refresh();

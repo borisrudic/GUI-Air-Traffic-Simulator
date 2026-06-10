@@ -4,6 +4,13 @@ import model.Flight;
 import java.util.ArrayList;
 import javax.swing.SwingUtilities;
 
+/**
+ * Drives the flight simulation clock.
+ * Time scale: 1 real second = 10 simulated minutes.
+ * The engine runs a single background thread that wakes every 200 ms,
+ * advances the simulated clock by 2 minutes, and fires an onTick callback
+ * on the EDT so the map can repaint safely.
+ */
 public class SimulationEngine {
     private static final int UPDATE_INTERVAL_MS = 200;
     // 1 real second = 10 simulated minutes; each tick is 200ms = 2 simulated minutes
@@ -12,7 +19,7 @@ public class SimulationEngine {
     private Thread simulationThread;
     private volatile boolean running;
     private volatile int simulatedMinutes;
-    private Runnable onTick;
+    private Runnable onTick; // called on EDT after every tick
 
     public SimulationEngine(Runnable onTick) {
         this.onTick = onTick;
@@ -20,6 +27,7 @@ public class SimulationEngine {
         running = false;
     }
 
+    /** Starts the simulation clock. Does nothing if already running. */
     public void start() {
         if (running) return;
         running = true;
@@ -44,6 +52,7 @@ public class SimulationEngine {
         simulationThread.start();
     }
 
+    /** Pauses the simulation by stopping and discarding the background thread. */
     public void pause() {
         running = false;
         if (simulationThread != null) {
@@ -52,6 +61,7 @@ public class SimulationEngine {
         }
     }
 
+    /** Pauses the simulation and resets the clock to 00:00, then fires one repaint. */
     public void reset() {
         pause();
         simulatedMinutes = 0;
@@ -62,6 +72,12 @@ public class SimulationEngine {
         });
     }
 
+    /**
+     * Computes the actual departure and arrival minute for every flight,
+     * applying the takeoff queuing rule: at most one plane per airport per
+     * 10-minute slot. Flights that would conflict are pushed to the next slot.
+     * Returns a list parallel to the input, where each entry is {actualDeparture, actualArrival}.
+     */
     public ArrayList<int[]> computeActualDepartures(ArrayList<Flight> flights) {
         // Build index list sorted by scheduled departure time (insertion sort)
         int[] sortedIndices = new int[flights.size()];
@@ -77,7 +93,7 @@ public class SimulationEngine {
             sortedIndices[j + 1] = key;
         }
 
-        // Apply queuing in chronological order, store by original index
+        // Apply queuing in chronological order, store results by original index
         int[][] resultArray = new int[flights.size()][];
         ArrayList<String> usedAirports = new ArrayList<String>();
         ArrayList<Integer> nextSlot = new ArrayList<Integer>();
@@ -92,9 +108,11 @@ public class SimulationEngine {
 
             int idx = usedAirports.indexOf(code);
             if (idx == -1) {
+                // First flight from this airport — reserve its slot
                 usedAirports.add(code);
                 nextSlot.add(slotStart + 10);
             } else {
+                // Another flight already occupies an earlier or same slot — push to next available
                 int available = nextSlot.get(idx);
                 if (slotStart < available) {
                     slot = available;
@@ -113,6 +131,7 @@ public class SimulationEngine {
     public boolean isRunning() { return running; }
     public int getSimulatedMinutes() { return simulatedMinutes; }
 
+    /** Returns the current simulated time as a HH:MM string, wrapping at 24 hours. */
     public String getSimulatedTimeString() {
         int h = (simulatedMinutes / 60) % 24;
         int m = simulatedMinutes % 60;

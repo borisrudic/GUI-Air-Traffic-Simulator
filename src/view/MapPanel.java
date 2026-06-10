@@ -8,6 +8,15 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import javax.swing.*;
 
+/**
+ * Renders the airport map and the flight simulation.
+ * Airports are drawn as grey squares with code labels.
+ * A selected airport blinks red; clicking it again deselects it.
+ * During simulation, active flights are drawn as blue circles that move
+ * linearly between their departure and arrival airports based on elapsed
+ * simulated time. Simulation controls (Start/Pause/Reset) are embedded
+ * at the bottom of this panel.
+ */
 public class MapPanel extends JPanel {
     private static final int AIRPORT_SIZE = 14;
     private static final int PLANE_RADIUS = 8;
@@ -89,6 +98,7 @@ public class MapPanel extends JPanel {
         return bar;
     }
 
+    /** Handles a mouse click: selects the airport under the cursor, or deselects if clicked again. */
     private void handleClick(int px, int py) {
         ArrayList<Airport> airports = owner.getFlightManager().getAirports();
         AirportListPanel listPanel = owner.getAirportListPanel();
@@ -151,6 +161,7 @@ public class MapPanel extends JPanel {
         }
     }
 
+    /** Draws each in-flight plane as a blue circle interpolated between its two airports. */
     private void drawPlanes(Graphics g, int[] b) {
         ArrayList<int[]> departures = simulation.computeActualDepartures(owner.getFlightManager().getFlights());
         ArrayList<Flight> flights = owner.getFlightManager().getFlights();
@@ -176,6 +187,11 @@ public class MapPanel extends JPanel {
         }
     }
 
+    /**
+     * Computes the logical coordinate bounding box for all airports,
+     * with padding so airports near the edge are not clipped.
+     * Returns {minX, maxX, minY, maxY}.
+     */
     private int[] computeBounds() {
         ArrayList<Airport> airports = owner.getFlightManager().getAirports();
         if (airports.isEmpty()) return new int[]{-180, 180, -90, 90};
@@ -192,12 +208,14 @@ public class MapPanel extends JPanel {
         return new int[]{minX - marginX, maxX + marginX, minY - marginY, maxY + marginY};
     }
 
+    /** Maps a logical X coordinate to a pixel X position within this panel. */
     private int toScreenX(int logX, int[] b) {
         int padding = 30;
         int w = getWidth() - 2 * padding;
         return padding + (int)((logX - b[0]) / (double)(b[1] - b[0]) * w);
     }
 
+    /** Maps a logical Y coordinate to a pixel Y position, flipping the axis (Y grows downward on screen). */
     private int toScreenY(int logY, int[] b) {
         int padding = 30;
         int h = getHeight() - 40 - 2 * padding;

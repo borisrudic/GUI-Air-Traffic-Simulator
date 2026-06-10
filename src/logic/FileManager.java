@@ -5,8 +5,15 @@ import model.Flight;
 import java.io.*;
 import java.util.ArrayList;
 
+/**
+ * Handles saving and loading airport/flight data in CSV and JSON formats.
+ * JSON parsing is done manually (no external libraries) to stay within
+ * the allowed curriculum scope.
+ * All methods are static — this class has no state of its own.
+ */
 public class FileManager {
 
+    /** Writes all airports and flights to a CSV file at the given path. */
     public static void saveCsv(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws IOException {
         BufferedWriter writer = new BufferedWriter(new FileWriter(path));
         try {
@@ -28,6 +35,7 @@ public class FileManager {
         }
     }
 
+    /** Reads airports and flights from a CSV file and returns a populated FlightManager. */
     public static FlightManager loadCsv(String path) throws IOException {
         FlightManager manager = new FlightManager();
         boolean foundAirports = false;
@@ -83,6 +91,7 @@ public class FileManager {
         return manager;
     }
 
+    /** Writes all airports and flights to a JSON file at the given path. */
     public static void saveJson(String path, ArrayList<Airport> airports, ArrayList<Flight> flights) throws IOException {
         BufferedWriter writer = new BufferedWriter(new FileWriter(path));
         try {
@@ -109,6 +118,7 @@ public class FileManager {
         }
     }
 
+    /** Reads airports and flights from a JSON file and returns a populated FlightManager. */
     public static FlightManager loadJson(String path) throws IOException {
         StringBuilder sb = new StringBuilder();
         BufferedReader reader = new BufferedReader(new FileReader(path));
@@ -155,6 +165,7 @@ public class FileManager {
         return manager;
     }
 
+    /** Extracts the raw content of a top-level JSON array by key (e.g. "airports"). */
     private static String extractArray(String json, String key) throws IOException {
         String marker = "\"" + key + "\":[";
         int start = json.indexOf(marker);
@@ -168,6 +179,7 @@ public class FileManager {
         return json.substring(start + 1, end);
     }
 
+    /** Splits a flat JSON array string into individual object strings by tracking brace depth. */
     private static ArrayList<String> splitObjects(String content) {
         ArrayList<String> list = new ArrayList<String>();
         int depth = 0, start = -1;
@@ -179,6 +191,7 @@ public class FileManager {
         return list;
     }
 
+    /** Extracts a string value from a JSON object string by key. */
     private static String extractString(String obj, String key) throws IOException {
         String marker = "\"" + key + "\":\"";
         int start = obj.indexOf(marker);
@@ -188,6 +201,7 @@ public class FileManager {
         return obj.substring(start, end);
     }
 
+    /** Extracts an integer value from a JSON object string by key. */
     private static int extractInt(String obj, String key) throws IOException {
         String marker = "\"" + key + "\":";
         int start = obj.indexOf(marker);

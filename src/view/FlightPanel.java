@@ -8,6 +8,12 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 
+/**
+ * Tab panel for adding new flights.
+ * Contains a form for entering departure/arrival airport codes, departure time,
+ * and duration. Both airports must already exist in the system.
+ * A read-only table shows all flights currently registered.
+ */
 public class FlightPanel extends JPanel {
     private MainWindow owner;
     private JTextField fromField, toField, departureField, durationField;
@@ -52,6 +58,7 @@ public class FlightPanel extends JPanel {
         return new JScrollPane(new JTable(tableModel));
     }
 
+    /** Validates the form inputs and adds a new flight to the FlightManager if all checks pass. */
     private void addFlight() {
         String fromCode = fromField.getText().trim().toUpperCase();
         String toCode = toField.getText().trim().toUpperCase();
@@ -110,6 +117,7 @@ public class FlightPanel extends JPanel {
         owner.setStatus("Flight " + fromCode + " -> " + toCode + " added.");
     }
 
+    /** Clears and repopulates the table from the current FlightManager state. */
     public void refresh() {
         tableModel.setRowCount(0);
         for (Flight f : owner.getFlightManager().getFlights()) {

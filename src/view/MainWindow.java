@@ -4,6 +4,8 @@ import logic.FileManager;
 import logic.FlightManager;
 import util.TimeoutManager;
 import javax.swing.*;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.IOException;
@@ -23,6 +25,8 @@ public class MainWindow extends JFrame {
     private MapPanel mapPanel;
     private AirportListPanel airportListPanel;
     private JLabel statusBar;
+    private JMenuItem saveCsv;
+    private JMenuItem saveJson;
 
     public MainWindow() {
         flightManager = new FlightManager();
@@ -70,12 +74,12 @@ public class MainWindow extends JFrame {
         JMenuBar bar = new JMenuBar();
         JMenu file = new JMenu("File");
 
-        JMenuItem saveCsv = new JMenuItem("Save as CSV...");
+        saveCsv = new JMenuItem("Save as CSV...");
         saveCsv.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) { saveFile("csv"); }
         });
 
-        JMenuItem saveJson = new JMenuItem("Save as JSON...");
+        saveJson = new JMenuItem("Save as JSON...");
         saveJson.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) { saveFile("json"); }
         });
@@ -96,7 +100,23 @@ public class MainWindow extends JFrame {
         file.add(loadCsv);
         file.add(loadJson);
         bar.add(file);
+
+        // Enable saving only when there is something to save; re-checked each time the menu opens.
+        file.addMenuListener(new MenuListener() {
+            public void menuSelected(MenuEvent e) { updateSaveState(); }
+            public void menuDeselected(MenuEvent e) { }
+            public void menuCanceled(MenuEvent e) { }
+        });
+        updateSaveState();
         return bar;
+    }
+
+    /** Enables the Save items only if at least one airport or flight exists, otherwise disables them. */
+    private void updateSaveState() {
+        boolean hasData = !flightManager.getAirports().isEmpty()
+                       || !flightManager.getFlights().isEmpty();
+        saveCsv.setEnabled(hasData);
+        saveJson.setEnabled(hasData);
     }
 
     /** Opens a save dialog and writes data in the requested format ("csv" or "json"). */

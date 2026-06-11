@@ -30,7 +30,7 @@ public class MapPanel extends JPanel {
 
     public MapPanel(MainWindow owner) {
         this.owner = owner;
-        setBackground(Color.DARK_GRAY);
+        setBackground(UIManager.getColor("Panel.background"));
 
         blinkTimer = new Timer(BLINK_INTERVAL_MS, new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -64,7 +64,7 @@ public class MapPanel extends JPanel {
                 super.paint(g);
             }
         };
-        timeLabel.setForeground(Color.WHITE);
+        timeLabel.setForeground(UIManager.getColor("Label.foreground"));
 
         JButton startBtn = new JButton("Start");
         startBtn.addActionListener(new ActionListener() {
@@ -140,6 +140,17 @@ public class MapPanel extends JPanel {
         ArrayList<Airport> airports = owner.getFlightManager().getAirports();
         int[] b = computeBounds();
 
+        // Draw the map area with a distinct background and border so world bounds are visible
+        int padding = 30;
+        int mapX = padding;
+        int mapY = padding;
+        int mapW = getWidth() - 2 * padding;
+        int mapH = getHeight() - 40 - 2 * padding;
+        g.setColor(new Color(20, 20, 40));
+        g.fillRect(mapX, mapY, mapW, mapH);
+        g.setColor(new Color(110, 110, 150));
+        g.drawRect(mapX, mapY, mapW, mapH);
+
         if (simulation.isRunning() || simulation.getSimulatedMinutes() > 0) {
             drawPlanes(g, b);
         }
@@ -188,24 +199,11 @@ public class MapPanel extends JPanel {
     }
 
     /**
-     * Computes the logical coordinate bounding box for all airports,
-     * with padding so airports near the edge are not clipped.
-     * Returns {minX, maxX, minY, maxY}.
+     * Returns fixed world coordinate bounds so airport positions are absolute:
+     * x in [-180, 180], y in [-90, 90]. Screen padding handles edge legibility.
      */
     private int[] computeBounds() {
-        ArrayList<Airport> airports = owner.getFlightManager().getAirports();
-        if (airports.isEmpty()) return new int[]{-180, 180, -90, 90};
-        int minX = airports.get(0).getX(), maxX = airports.get(0).getX();
-        int minY = airports.get(0).getY(), maxY = airports.get(0).getY();
-        for (Airport a : airports) {
-            if (a.getX() < minX) minX = a.getX();
-            if (a.getX() > maxX) maxX = a.getX();
-            if (a.getY() < minY) minY = a.getY();
-            if (a.getY() > maxY) maxY = a.getY();
-        }
-        int marginX = Math.max(10, (maxX - minX) / 4);
-        int marginY = Math.max(10, (maxY - minY) / 4);
-        return new int[]{minX - marginX, maxX + marginX, minY - marginY, maxY + marginY};
+        return new int[]{-180, 180, -90, 90};
     }
 
     /** Maps a logical X coordinate to a pixel X position within this panel. */

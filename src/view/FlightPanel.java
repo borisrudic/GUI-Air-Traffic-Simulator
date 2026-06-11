@@ -102,7 +102,7 @@ public class FlightPanel extends JPanel {
         try {
             duration = Integer.parseInt(durText);
         } catch (NumberFormatException e) {
-            owner.showError("Duration must be a whole number of minutes.");
+            owner.showError("Duration must be a whole number of minutes (no larger than MAXINT).");
             return;
         }
         if (duration <= 0) {

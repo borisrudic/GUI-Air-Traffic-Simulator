@@ -104,6 +104,11 @@ public class MainWindow extends JFrame {
         JFileChooser chooser = new JFileChooser();
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
         String path = chooser.getSelectedFile().getAbsolutePath();
+        // Append the matching extension if the user did not type one, so the file is saved with the correct type.
+        String expectedExt = "." + format;
+        if (!path.toLowerCase().endsWith(expectedExt)) {
+            path += expectedExt;
+        }
         try {
             if (format.equals("csv")) {
                 FileManager.saveCsv(path, flightManager.getAirports(), flightManager.getFlights());

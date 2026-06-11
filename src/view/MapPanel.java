@@ -18,8 +18,8 @@ import javax.swing.*;
  * at the bottom of this panel.
  */
 public class MapPanel extends JPanel {
-    private static final int AIRPORT_SIZE = 14;
-    private static final int PLANE_RADIUS = 8;
+    private static final int AIRPORT_SIZE = 10;
+    private static final int PLANE_RADIUS = 6;
     private static final int BLINK_INTERVAL_MS = 500;
 
     private MainWindow owner;
@@ -27,6 +27,7 @@ public class MapPanel extends JPanel {
     private boolean blinkState;
     private Timer blinkTimer;
     private SimulationEngine simulation;
+    private JCheckBox zoomedView;
 
     public MapPanel(MainWindow owner) {
         this.owner = owner;
@@ -90,11 +91,17 @@ public class MapPanel extends JPanel {
             }
         });
 
+        zoomedView = new JCheckBox("Zoomed view");
+        zoomedView.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { repaint(); }
+        });
+
         bar.add(new JLabel("Sim time: "));
         bar.add(timeLabel);
         bar.add(startBtn);
         bar.add(pauseBtn);
         bar.add(resetBtn);
+        bar.add(zoomedView);
         return bar;
     }
 
@@ -146,9 +153,9 @@ public class MapPanel extends JPanel {
         int mapY = padding;
         int mapW = getWidth() - 2 * padding;
         int mapH = getHeight() - 40 - 2 * padding;
-        g.setColor(new Color(20, 20, 40));
+        g.setColor(UIManager.getColor("Panel.background"));
         g.fillRect(mapX, mapY, mapW, mapH);
-        g.setColor(new Color(110, 110, 150));
+        g.setColor(Color.GRAY);
         g.drawRect(mapX, mapY, mapW, mapH);
 
         if (simulation.isRunning() || simulation.getSimulatedMinutes() > 0) {
@@ -167,7 +174,7 @@ public class MapPanel extends JPanel {
                 g.setColor(Color.GRAY);
             }
             g.fillRect(sx - AIRPORT_SIZE / 2, sy - AIRPORT_SIZE / 2, AIRPORT_SIZE, AIRPORT_SIZE);
-            g.setColor(Color.WHITE);
+            g.setColor(Color.DARK_GRAY);
             g.drawString(a.getCode(), sx + AIRPORT_SIZE / 2 + 2, sy + 4);
         }
     }
@@ -199,11 +206,28 @@ public class MapPanel extends JPanel {
     }
 
     /**
-     * Returns fixed world coordinate bounds so airport positions are absolute:
-     * x in [-180, 180], y in [-90, 90]. Screen padding handles edge legibility.
+     * Returns coordinate bounds for the map.
+     * In normal mode: fixed world bounds so positions are absolute.
+     * In zoomed mode: tightest bounds around existing airports so they fill the map area.
      */
     private int[] computeBounds() {
-        return new int[]{-180, 180, -90, 90};
+        if (!zoomedView.isSelected()) return new int[]{-180, 180, -90, 90};
+
+        ArrayList<Airport> airports = owner.getFlightManager().getAirports();
+        if (airports.isEmpty()) return new int[]{-180, 180, -90, 90};
+
+        int minX = airports.get(0).getX(), maxX = airports.get(0).getX();
+        int minY = airports.get(0).getY(), maxY = airports.get(0).getY();
+        for (Airport a : airports) {
+            if (a.getX() < minX) minX = a.getX();
+            if (a.getX() > maxX) maxX = a.getX();
+            if (a.getY() < minY) minY = a.getY();
+            if (a.getY() > maxY) maxY = a.getY();
+        }
+        // Guard against all airports sharing one axis (would cause division by zero)
+        if (minX == maxX) { minX--; maxX++; }
+        if (minY == maxY) { minY--; maxY++; }
+        return new int[]{minX, maxX, minY, maxY};
     }
 
     /** Maps a logical X coordinate to a pixel X position within this panel. */

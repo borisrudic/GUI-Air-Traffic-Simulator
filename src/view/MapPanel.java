@@ -74,7 +74,7 @@ public class MapPanel extends JPanel {
         startBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 simulation.start();
-                owner.getTimeoutManager().pause();
+                owner.getTimeoutManager().pauseForSimulation();
             }
         });
 
@@ -82,7 +82,7 @@ public class MapPanel extends JPanel {
         pauseBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 simulation.pause();
-                owner.getTimeoutManager().resume();
+                owner.getTimeoutManager().resumeFromSimulation();
             }
         });
 
@@ -90,7 +90,7 @@ public class MapPanel extends JPanel {
         resetBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 simulation.reset();
-                owner.getTimeoutManager().resume();
+                owner.getTimeoutManager().resumeFromSimulation();
             }
         });
 
@@ -126,7 +126,7 @@ public class MapPanel extends JPanel {
                     selectedAirport = a;
                     blinkState = true;
                     blinkTimer.start();
-                    owner.getTimeoutManager().pause();
+                    owner.getTimeoutManager().pauseForSelection();
                 }
                 repaint();
                 return;
@@ -140,7 +140,7 @@ public class MapPanel extends JPanel {
         selectedAirport = null;
         blinkTimer.stop();
         blinkState = false;
-        owner.getTimeoutManager().resume();
+        owner.getTimeoutManager().resumeFromSelection();
     }
 
     @Override

@@ -123,9 +123,18 @@ the countdown continues and the window is disposed when it hits zero.
 
 reset() sets the counter back to 60 and clears the "warning shown" flag
 so the warning can appear again next time.
-pause() stops the countdown without resetting it (used when an airport
-is selected or the simulation is running, as the spec requires).
-resume() re-enables the countdown.
+
+There are two independent reasons the countdown can be suspended, and they
+are tracked separately by two boolean flags: selectionHold (an airport is
+selected on the map) and simulationHold (the simulation is running). The
+countdown only advances when BOTH are clear. The methods are:
+  pauseForSelection()  / resumeFromSelection()  — set/clear selectionHold
+  pauseForSimulation() / resumeFromSimulation() — set/clear simulationHold
+Tracking the two conditions separately (rather than a single shared flag)
+means clearing one condition cannot accidentally resume the timer while the
+other is still active — e.g. deselecting an airport while the simulation is
+still running keeps the timer paused. Booleans are idempotent, so repeated
+Start/Reset clicks cannot unbalance the state the way a counter could.
 
 
 -------------------------------------------------------------------------------
@@ -223,8 +232,11 @@ Click handling:
   mouseClicked() checks whether the click position falls inside any visible
   airport's rectangle. If it matches the currently selected airport, it
   deselects. If it matches a different airport, it selects it and starts
-  the blink timer. If it matches nothing, it deselects. Selecting pauses
-  the inactivity timer; deselecting resumes it.
+  the blink timer. If it matches nothing, it deselects. Selecting calls
+  pauseForSelection() on the inactivity timer; deselecting calls
+  resumeFromSelection(). The Start/Pause/Reset buttons use the matching
+  pauseForSimulation()/resumeFromSimulation() pair, so the two pause
+  conditions stay independent (see TimeoutManager).
 
 Plane drawing:
   drawPlanes() gets the actual departure/arrival times from
@@ -331,6 +343,23 @@ catch(IOException) to catch(Exception) to handle unexpected runtime errors.
 The two error messages are intentionally different:
   - Wrong extension: "Wrong file type: expected a .csv/.json file but X was selected."
   - Correct extension, bad content: "File has the correct extension but could not be parsed: ..."
+
+5. Inactivity timer resumed too early with overlapping conditions (TimeoutManager.java)
+---------------------------------------------------------------------------------------
+The inactivity countdown is paused both while an airport is selected and
+while the simulation runs, but both used a single shared "paused" boolean.
+Clearing either condition cleared the shared flag, so a sequence like
+"select airport -> start simulation -> deselect airport" resumed the timer
+even though the simulation was still running (and vice versa). Fixed by
+replacing the single flag with two independent flags, selectionHold and
+simulationHold; the countdown advances only when both are clear. The generic
+pause()/resume() methods were split into pauseForSelection()/
+resumeFromSelection() and pauseForSimulation()/resumeFromSimulation(), and
+the five call sites in MapPanel were updated to the condition-specific
+methods. Two booleans (rather than a counter) were chosen because they are
+idempotent: simulation.start() no-ops when already running but the Start
+button still fires its pause call, so a counter could drift on repeated
+clicks while a boolean cannot.
 
 4. Saved file had no extension when user omitted it (MainWindow.java)
 ---------------------------------------------------------------------

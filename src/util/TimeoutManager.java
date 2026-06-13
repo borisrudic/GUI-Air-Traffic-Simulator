@@ -19,7 +19,11 @@ public class TimeoutManager {
     private JFrame owner;
     private Timer timer;           // Swing timer — fires on the EDT every 1 second
     private int secondsRemaining;
-    private boolean paused;
+    // Two independent pause conditions; the countdown is suspended while either is active.
+    // Separate flags (rather than one shared flag or a counter) keep the two conditions
+    // independent and are idempotent, so repeated Start/Reset clicks cannot unbalance them.
+    private boolean selectionHold;  // true while an airport is selected on the map
+    private boolean simulationHold; // true while the flight simulation is running
     private boolean warningShown;  // prevents opening the dialog more than once per countdown
     private boolean warningActive; // true while warning dialog is open — blocks reset()
     private JLabel countdownLabel; // reference kept so the timer can update it each tick
@@ -27,13 +31,15 @@ public class TimeoutManager {
     public TimeoutManager(JFrame owner) {
         this.owner = owner;
         secondsRemaining = TIMEOUT_SECONDS;
-        paused = false;
+        selectionHold = false;
+        simulationHold = false;
         warningShown = false;
         warningActive = false;
         countdownLabel = null;
         timer = new Timer(1000, new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                if (paused) return;
+                // Suspended while an airport is selected or the simulation is running
+                if (selectionHold || simulationHold) return;
                 secondsRemaining--;
                 if (secondsRemaining <= WARNING_SECONDS && !warningShown) {
                     warningShown = true;
@@ -100,11 +106,17 @@ public class TimeoutManager {
         warningShown = false;
     }
 
-    /** Suspends the countdown without stopping the underlying Swing Timer. */
-    public void pause() { paused = true; }
+    /** Suspends the countdown because an airport is selected on the map. */
+    public void pauseForSelection() { selectionHold = true; }
 
-    /** Resumes the countdown after a previous pause. */
-    public void resume() { paused = false; }
+    /** Clears the selection hold; the countdown resumes only if the simulation hold is also clear. */
+    public void resumeFromSelection() { selectionHold = false; }
+
+    /** Suspends the countdown because the flight simulation is running. */
+    public void pauseForSimulation() { simulationHold = true; }
+
+    /** Clears the simulation hold; the countdown resumes only if the selection hold is also clear. */
+    public void resumeFromSimulation() { simulationHold = false; }
 
     /** Permanently stops the timer (called when the app is closing). */
     public void stop() { timer.stop(); }

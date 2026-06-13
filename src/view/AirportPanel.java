@@ -1,7 +1,6 @@
 package view;
 
 import model.Airport;
-import logic.FlightManager;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;

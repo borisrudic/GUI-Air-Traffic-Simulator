@@ -8,7 +8,6 @@ import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import java.awt.*;
 import java.awt.event.*;
-import java.io.IOException;
 
 /**
  * The application's main window.

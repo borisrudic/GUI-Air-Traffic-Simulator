@@ -154,6 +154,13 @@ timer on any key or mouse event anywhere in the application.
 Exposes getters for flightManager, timeoutManager, mapPanel, and
 airportListPanel so that panels can communicate through the owner reference.
 
+The "Save as CSV" and "Save as JSON" menu items are disabled when there is
+nothing to save. A MenuListener on the File menu calls updateSaveState()
+every time the menu opens, enabling the Save items only if at least one
+airport or flight exists. Checking on menu-open keeps the state correct no
+matter where data is added, loaded, or removed, without having to update
+every mutation site.
+
 AirportPanel.java
 -----------------
 The panel shown in the Airports tab. Has a form at the top for entering
@@ -230,6 +237,12 @@ Plane drawing:
 Simulation controls:
   A panel at the bottom has Start, Pause, and Reset buttons wired to the
   SimulationEngine, and a label that shows the current simulated time.
+
+  The Start button is disabled until the simulation has something to run:
+  at least 2 airports and at least 1 flight must exist. updateStartButtonState()
+  enables/disables the button based on these counts, and refresh() calls it
+  whenever the data changes (airport added, flight added, or file loaded), so
+  the button cannot be clicked until the prerequisites are met.
 
 AirportListPanel.java
 ---------------------
@@ -318,6 +331,15 @@ catch(IOException) to catch(Exception) to handle unexpected runtime errors.
 The two error messages are intentionally different:
   - Wrong extension: "Wrong file type: expected a .csv/.json file but X was selected."
   - Correct extension, bad content: "File has the correct extension but could not be parsed: ..."
+
+4. Saved file had no extension when user omitted it (MainWindow.java)
+---------------------------------------------------------------------
+When saving via "Save as CSV" or "Save as JSON", if the user typed a file
+name without an extension, the file was written with no extension at all.
+Fixed in saveFile(): after the user picks a path, if it does not already
+end (case-insensitively) with the matching extension (".csv" or ".json"),
+the correct extension is appended automatically. If the user already typed
+the extension, nothing is added (no double extension).
 
 
 -------------------------------------------------------------------------------

@@ -4,6 +4,10 @@
 
 Always tell the user when it is a good moment to commit (e.g. after completing a feature, fixing a bug, or reaching a stable state). After every commit, also remind the user to push (`git push`).
 
+Do not recommend a commit when the only change since the last commit is to documentation (e.g. `documentation.txt` or other docs). Wait until there is a code change worth committing.
+
+After every major change (new feature, significant bug fix, architectural change), update `documentation.txt` with the relevant details.
+
 ## Comments
 
 Every code change must include descriptive comments:

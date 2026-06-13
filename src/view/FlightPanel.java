@@ -114,6 +114,7 @@ public class FlightPanel extends JPanel {
         fm.addFlight(flight);
         tableModel.addRow(new Object[]{fromCode, toCode, flight.getDepartureString(), duration});
         fromField.setText(""); toField.setText(""); departureField.setText(""); durationField.setText("");
+        owner.getMapPanel().refresh(); // re-evaluate the Start button's enabled state
         owner.setStatus("Flight " + fromCode + " -> " + toCode + " added.");
     }
 

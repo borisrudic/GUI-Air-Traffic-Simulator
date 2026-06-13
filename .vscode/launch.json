@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Main",
+            "request": "launch",
+            "mainClass": "main.Main",
+            "classPaths": ["${workspaceFolder}/bin"],
+            "javaExec": "C:\\Program Files\\Java\\jdk-25.0.2\\bin\\java.exe"
+        }
+    ]
+}

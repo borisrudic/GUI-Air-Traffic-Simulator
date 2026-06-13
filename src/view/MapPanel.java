@@ -28,6 +28,7 @@ public class MapPanel extends JPanel {
     private Timer blinkTimer;
     private SimulationEngine simulation;
     private JCheckBox zoomedView;
+    private JButton startBtn;
 
     public MapPanel(MainWindow owner) {
         this.owner = owner;
@@ -67,7 +68,9 @@ public class MapPanel extends JPanel {
         };
         timeLabel.setForeground(UIManager.getColor("Label.foreground"));
 
-        JButton startBtn = new JButton("Start");
+        startBtn = new JButton("Start");
+        // Disabled until the simulation prerequisites are met (>=2 airports and >=1 flight)
+        startBtn.setEnabled(false);
         startBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 simulation.start();
@@ -246,7 +249,15 @@ public class MapPanel extends JPanel {
 
     public void refresh() {
         deselect();
+        updateStartButtonState();
         repaint();
+    }
+
+    /** Enables the Start button only when the simulation can run: at least 2 airports and 1 flight. */
+    private void updateStartButtonState() {
+        boolean canStart = owner.getFlightManager().getAirports().size() >= 2
+                        && owner.getFlightManager().getFlights().size() >= 1;
+        startBtn.setEnabled(canStart);
     }
 
     public SimulationEngine getSimulation() { return simulation; }

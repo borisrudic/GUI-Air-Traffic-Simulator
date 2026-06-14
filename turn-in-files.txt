@@ -1,0 +1,56 @@
+==============================================================
+  OOP2 PROJECT - FILES TO TURN IN
+  Aviation Traffic Simulation
+==============================================================
+
+Everything listed below is required for the project to open,
+compile, and run in Eclipse (Java 1.8) in the university lab.
+Keep the folder structure exactly as shown.
+
+--------------------------------------------------------------
+ECLIPSE PROJECT METADATA (required to open & build)
+--------------------------------------------------------------
+[ ] .project                              <- Eclipse project descriptor
+[ ] .classpath                            <- build config (src -> bin, JavaSE-1.8)
+[ ] .settings/org.eclipse.jdt.core.prefs  <- pins compiler to Java 1.8
+
+--------------------------------------------------------------
+SOURCE CODE (the program itself)
+--------------------------------------------------------------
+[ ] src/main/Main.java
+
+[ ] src/model/Airport.java
+[ ] src/model/Flight.java
+
+[ ] src/logic/FileManager.java
+[ ] src/logic/FlightManager.java
+[ ] src/logic/SimulationEngine.java
+
+[ ] src/util/TimeoutManager.java
+
+[ ] src/view/MainWindow.java
+[ ] src/view/AirportPanel.java
+[ ] src/view/AirportListPanel.java
+[ ] src/view/FlightPanel.java
+[ ] src/view/MapPanel.java
+
+--------------------------------------------------------------
+TEST DATA (needed to demonstrate file save/load)
+--------------------------------------------------------------
+[ ] test_data/airports_flights.csv
+[ ] test_data/airports_flights.json
+
+==============================================================
+  DO NOT TURN IN
+==============================================================
+- bin/                 (compiled .class files; Eclipse regenerates them)
+- .git/ , .gitignore   (version control - excluded)
+- .vscode/             (VS Code config, not used in Eclipse)
+- CLAUDE.md , documentation.txt , *.pdf   (docs, not part of the build)
+
+==============================================================
+  LAB REQUIREMENTS
+==============================================================
+- JDK 8 (or a JRE/JDK registered in Eclipse as "JavaSE-1.8")
+- Swing only (part of the standard JDK) - no third-party libraries
+==============================================================

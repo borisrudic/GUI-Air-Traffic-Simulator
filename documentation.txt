@@ -1,6 +1,6 @@
 PROJECT DOCUMENTATION
 =====================
-Aviation Traffic Simulation – OOP2 2025/2026
+Aviation Traffic Simulation - OOP2 2025/2026
 
 
 OVERVIEW
@@ -344,7 +344,7 @@ The two error messages are intentionally different:
   - Wrong extension: "Wrong file type: expected a .csv/.json file but X was selected."
   - Correct extension, bad content: "File has the correct extension but could not be parsed: ..."
 
-5. Inactivity timer resumed too early with overlapping conditions (TimeoutManager.java)
+4. Inactivity timer resumed too early with overlapping conditions (TimeoutManager.java)
 ---------------------------------------------------------------------------------------
 The inactivity countdown is paused both while an airport is selected and
 while the simulation runs, but both used a single shared "paused" boolean.
@@ -361,7 +361,7 @@ idempotent: simulation.start() no-ops when already running but the Start
 button still fires its pause call, so a counter could drift on repeated
 clicks while a boolean cannot.
 
-4. Saved file had no extension when user omitted it (MainWindow.java)
+5. Saved file had no extension when user omitted it (MainWindow.java)
 ---------------------------------------------------------------------
 When saving via "Save as CSV" or "Save as JSON", if the user typed a file
 name without an extension, the file was written with no extension at all.

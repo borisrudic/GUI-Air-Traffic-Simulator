@@ -17,6 +17,39 @@ The code is split into four packages based on responsibility:
 
 
 -------------------------------------------------------------------------------
+GUI TOOLKIT: SWING (built on AWT)
+-------------------------------------------------------------------------------
+
+The application is a Swing application. All UI components come from
+javax.swing (JFrame, JPanel, JTable, JMenu, JCheckBox, SwingUtilities,
+javax.swing.Timer, etc.).
+
+Swing and AWT are not two competing choices here; Swing is built on top of
+AWT and reuses its foundations. So the code imports java.awt as well, but
+only for the low-level plumbing that Swing itself relies on:
+  - Graphics / Graphics2D : custom drawing in MapPanel.paintComponent()
+    (the grey airport squares and the blue plane circles)
+  - Color, Font, Dimension, Point : basic drawing and sizing types
+  - BorderLayout, GridLayout, FlowLayout : layout managers
+  - java.awt.event.* : the event model (ActionListener, MouseListener,
+    ActionEvent, ...) which Swing shares rather than replacing
+
+Difference in one line: AWT (1995) uses "heavyweight" components backed by
+native OS widgets and looks different per platform; Swing (1998) uses
+"lightweight" components drawn in pure Java, offers a much richer component
+set (JTable, tooltips, borders, ...), and looks the same everywhere. Swing
+class names carry a J prefix (JButton vs AWT's Button).
+
+Why both imports appear in nearly every view file: a Swing app that draws
+custom graphics and handles mouse input cannot avoid java.awt, because
+graphics, layout managers, and the event classes all live there by design.
+The project deliberately does not mix heavyweight AWT components (e.g.
+java.awt.Button) with Swing components in the same window — doing so causes
+painting/z-order problems. AWT is used only for graphics, layout, and
+events; every actual widget is Swing. This is the recommended practice.
+
+
+-------------------------------------------------------------------------------
 MODEL PACKAGE
 -------------------------------------------------------------------------------
 

@@ -145,7 +145,6 @@ GUI-Air-Traffic-Simulator/
 ├── documentation.txt
 ├── OOP2_2026_projekat.pdf
 ├── CLAUDE.md
-├── turn-in-files.txt
 └── README.md
 ```
 

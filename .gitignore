@@ -3,3 +3,19 @@ bin/
 .settings/*
 !.settings/org.eclipse.jdt.core.prefs
 .vscode/
+
+# Build outputs and release archives
+out/
+build/
+target/
+*.jar
+sample-data.zip
+
+# Local and temporary files
+.metadata/
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

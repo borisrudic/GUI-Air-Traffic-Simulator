@@ -1,4 +1,3 @@
-
 # GUI Air Traffic Simulator
 
 A Java desktop application for managing airports, scheduling flights, and visualizing air traffic through an interactive graphical simulation.
@@ -62,20 +61,6 @@ Developed as part of the Object-Oriented Programming 2 (OOP2) course at the Scho
 - Inactivity countdown suspension during airport selection and simulation.
 - Context-aware enabling and disabling of application controls.
 
-## Screenshots
-
-### Airport Management
-
-![Airport Management](assets/airports.png)
-
-### Flight Management
-
-![Flight Management](assets/flights.png)
-
-### Map and Simulation
-
-![Map and Simulation](assets/simulation.png)
-
 ## Simulation Mechanics
 
 The simulation starts at 00:00 and uses an accelerated time model.
@@ -106,7 +91,7 @@ The application follows a modular, layered architecture with clearly separated r
 | `logic` | Data management, file operations, and simulation logic |
 | `view` | Graphical user interface and visualization |
 | `util` | Inactivity timer management |
-| `test` | Application entry point |
+| `main` | Application entry point |
 
 ### Threading Model
 
@@ -149,9 +134,8 @@ GUI-Air-Traffic-Simulator/
 │   │   └── AirportListPanel.java
 │   ├── util/
 │   │   └── TimeoutManager.java
-│   └── test/
+│   └── main/
 │       └── Main.java
-├── assets/
 ├── test_data/
 ├── .settings/
 ├── .vscode/
@@ -160,6 +144,8 @@ GUI-Air-Traffic-Simulator/
 ├── .gitignore
 ├── documentation.txt
 ├── OOP2_2026_projekat.pdf
+├── CLAUDE.md
+├── turn-in-files.txt
 └── README.md
 ```
 
@@ -184,13 +170,13 @@ cd GUI-Air-Traffic-Simulator
 ### 2. Compile the source code
 
 ```bash
-javac -encoding UTF-8 -d out -sourcepath src src/test/Main.java
+javac -encoding UTF-8 -d out -sourcepath src src/main/Main.java
 ```
 
 ### 3. Run the application
 
 ```bash
-java -cp out test.Main
+java -cp out main.Main
 ```
 
 ### Running with Eclipse
@@ -199,10 +185,21 @@ java -cp out test.Main
 2. Select File > Import.
 3. Select General > Existing Projects into Workspace.
 4. Select the repository directory.
-5. Open `src/test/Main.java`.
+5. Open `src/main/Main.java`.
 6. Run the file as a Java Application.
 
-The application entry point is `test.Main`.
+The application entry point is `main.Main`.
+
+### Build an executable JAR
+
+After compiling the source code, create and run the JAR:
+
+```bash
+jar cfe GUI-Air-Traffic-Simulator.jar main.Main -C out .
+java -jar GUI-Air-Traffic-Simulator.jar
+```
+
+When compiling with JDK 9 or later, add `--release 8` to the `javac` command to target Java 8.
 
 ## How to Use
 
@@ -215,7 +212,7 @@ The application entry point is `test.Main`.
 
 Alternatively, import an existing CSV or JSON dataset using the File menu.
 
-Sample datasets are available in the `test_data/` directory.
+Sample datasets: [CSV](test_data/airports_flights.csv) and [JSON](test_data/airports_flights.json).
 
 At least two airports and one scheduled flight are required to start the simulation.
 
@@ -254,4 +251,4 @@ At least two airports and one scheduled flight are required to start the simulat
 
 ## Author
 
-Developed by [Boris Rudic](https://github.com/borisrudic).
+Developed by [Boris Rudić](https://github.com/borisrudic).

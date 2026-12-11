@@ -61,6 +61,20 @@ Developed as part of the Object-Oriented Programming 2 (OOP2) course at the Scho
 - Inactivity countdown suspension during airport selection and simulation.
 - Context-aware enabling and disabling of application controls.
 
+## Screenshots
+
+### Airport Management
+
+![Airport Management](assets/airports.png)
+
+### Flight Management
+
+![Flight Management](assets/flights.png)
+
+### Map and Simulation
+
+![Map and Simulation](assets/simulation.png)
+
 ## Simulation Mechanics
 
 The simulation starts at 00:00 and uses an accelerated time model.

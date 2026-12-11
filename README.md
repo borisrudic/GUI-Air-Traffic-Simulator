@@ -1,5 +1,7 @@
 # GUI Air Traffic Simulator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A Java desktop application for managing airports, scheduling flights, and visualizing air traffic through an interactive graphical simulation.
 
 ## Overview
@@ -150,6 +152,7 @@ GUI-Air-Traffic-Simulator/
 │   │   └── TimeoutManager.java
 │   └── main/
 │       └── Main.java
+├── assets/
 ├── test_data/
 ├── .settings/
 ├── .vscode/
@@ -159,6 +162,7 @@ GUI-Air-Traffic-Simulator/
 ├── documentation.txt
 ├── OOP2_2026_projekat.pdf
 ├── CLAUDE.md
+├── LICENSE
 └── README.md
 ```
 
@@ -265,3 +269,11 @@ At least two airports and one scheduled flight are required to start the simulat
 ## Author
 
 Developed by [Boris Rudić](https://github.com/borisrudic).
+
+## License
+
+The original software in this repository is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Boris Rudić.
+
+The university-provided project specification is included for academic context and is not covered by this software license.
